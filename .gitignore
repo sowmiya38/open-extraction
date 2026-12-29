@@ -1,0 +1,22 @@
+# Credentials & secrets
+.env
+.env.*
+!.env.example
+
+# Local downloads, extracted output & checkpoints
+downloads/
+output/
+checkpoints/
+*.ndjson
+*.pdf
+*.log
+
+# Python cache / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
