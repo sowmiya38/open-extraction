@@ -353,6 +353,7 @@ def main() -> None:
     parser.add_argument("--index-name", default=DEFAULT_INDEX, help="Target OpenSearch index name inside NDJSON actions")
     parser.add_argument("--workers", type=int, default=4, help="Parallel worker threads (default: 4)")
     parser.add_argument("--limit", type=int, default=0, help="Process only N PDFs (0 = all)")
+    parser.add_argument("--keys-file", type=Path, default=None, help="Optional file of s3_keys to process (one per line)")
     parser.add_argument("--offset", type=int, default=0, help="Skip first N pending PDFs")
     parser.add_argument("--published-only", action="store_true", help="Only process rows where status = 1")
     parser.add_argument("--category", default="", help="Optional exact category filter (e.g. 'Audit Report')")
@@ -394,6 +395,13 @@ def main() -> None:
     docs = load_excel_rows(args.excel, published_only=args.published_only, category_filter=args.category)
     done_set = {line.strip() for line in done_file.read_text(encoding="utf-8").splitlines() if line.strip()} if done_file.exists() else set()
     pending = [d for d in docs if d["s3_key"] not in done_set]
+    if args.keys_file:
+        allowed_keys = {
+            line.strip()
+            for line in args.keys_file.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        pending = [d for d in pending if d["s3_key"] in allowed_keys]
     if args.offset > 0:
         pending = pending[args.offset :]
     if args.limit > 0:
